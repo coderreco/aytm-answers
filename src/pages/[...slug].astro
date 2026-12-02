@@ -11,6 +11,6 @@ if (!answer) {
 const { Content } = await render(answer);
 ---
 
-<Layout styled {...answer.data}>
+<Layout styled={false} {...answer.data}>
   <Content />
 </Layout>
