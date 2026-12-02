@@ -1,87 +1,56 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import { Section, Container, Block, Link } from '../../devlink/_Builtin/Basic';
+import { getCollection } from "astro:content";
+import Layout from "../layouts/Layout.astro";
 
-const pages = import.meta.glob("../answers/**/index.html", {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-});
-
-const pageSlugs = Object.keys(pages).map((key) => {
-  const href = key
-    .replace("../answers/", "/answers/")
-    .replace("/index.html", "");
-
-    const title = (href.split("/").pop() || '').replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-    return { href, title };
-})
-
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const answers = await getCollection("answers", ({ data }) => data.listed);
+answers.sort((a, b) => a.data.title.localeCompare(b.data.title));
 ---
 
 <Layout>
-  <Section
-    client:load
-    tag="section"
-    className="margin-bottom-24px"
-    style={{
-      minHeight: '100vh',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center'
-    }}
-  >
-    <Container>
-      <Block
-        tag="div"
-
-        style={{
-          maxWidth: '800px',
-          margin: '0 auto'
-        }}
-      >
-        <h1>aytm answers</h1>
-        <nav style={{ columns: '3', gap: '18px' }}>
-         {pageSlugs.map(({ href, title }:{ href: string; title: string }) => (
-            href && <a
-              href={href}
-              style={{
-                display: 'block',
-                marginTop: '8px',
-                marginBottom: '8px',
-                padding: '8px',
-                textDecoration: 'none',
-                fontWeight: '600',
-              }}
-            >
-              {title}
-            </a>
-          ))}
-        </nav>
-      </Block>
-    </Container>
-  </Section>
+  <main>
+    <div class="directory">
+      <h1>aytm answers</h1>
+      <nav aria-label="Answers">
+        {answers.map(({ id, data }) => (
+          <a href={`${base}/${id.split("/").map(encodeURIComponent).join("/")}`}>{data.title}</a>
+        ))}
+      </nav>
+    </div>
+  </main>
 </Layout>
 
 <style>
+  :global(body) {
+    margin: 0;
+  }
+
+  main {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    box-sizing: border-box;
+  }
+
+  .directory { max-width: 800px; }
+
   h1 {
     font-size: 2.5rem;
     font-weight: 700;
     background: linear-gradient(83.21deg, #3245ff 0%, #bc52ee 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: transparent;
     background-clip: text;
   }
 
-  .button-primary {
-    border-radius: 4px;
-    background: #146ef5;
-    color: #ffffff;
-    box-shadow: 0px 0.5px 1px rgba(0, 0, 0, 0.25), inset 0px 29px 23px -16px rgba(255, 255, 255, 0.04), inset 0px 0.5px 0.5px rgba(255, 255, 255, 0.2);
-  }
+  nav { columns: 3 12rem; gap: 18px; }
 
-  .button-primary:hover {
-    background: #2c80fd;
-    color: #ffffff;
+  a {
+    display: block;
+    break-inside: avoid;
+    margin: 8px 0;
+    padding: 8px;
+    text-decoration: none;
+    font-weight: 600;
   }
 </style>

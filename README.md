@@ -1,49 +1,71 @@
-# Astro Starter Kit: Basics
+# aytm answers
+
+Answer-engine content for the aytm Webflow site, served by Astro.
+
+## Editing an answer
+
+Edit or add a Markdown file in `src/answers/`. Its filename is the URL slug:
+`about-aytm.md` is served at `/app/about-aytm` locally, and at
+`/<mount-path>/about-aytm` on Webflow Cloud. The answer directory updates
+automatically. Keep filenames unchanged when editing existing pages so links
+keep working.
+
+```markdown
+---
+title: Example answer | aytm answers
+description: A short description for search engines.
+canonical: https://www.aytm.com/answers/example-answer/
+---
+
+# Example answer
+
+Write the answer here.
+```
+
+`title` and `description` are required. Set `canonical` to the preferred public
+URL when one is known; it can differ from the local preview URL. Optional
+`robots` sets the robots meta tag. Optional `faq` entries have a `question` and
+an `answer`; Astro publishes them as FAQPage JSON-LD. Keep them in sync with
+the visible FAQs in the Markdown body. Some migrated pages retain small HTML
+elements for existing anchors, link attributes, or expandable FAQs.
+
+Use `listed: false` to omit a page from the directory without making it private.
+
+## Local development
+
+Use Node.js 24 LTS (or Node.js 22.23.4 or newer).
 
 ```sh
-npm create astro@latest -- --template basics
+pnpm install
+pnpm dev
+pnpm check
+pnpm build
+pnpm preview
 ```
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/withastro/astro/tree/latest/examples/basics)
-[![Open with CodeSandbox](https://assets.codesandbox.io/github/button-edit-lime.svg)](https://codesandbox.io/p/sandbox/github/withastro/astro/tree/latest/examples/basics)
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/withastro/astro?devcontainer_path=.devcontainer/basics/devcontainer.json)
+Open `http://localhost:4321/app/` for the local directory. Set
+`ANSWERS_BASE_PATH` to test a different mount path locally. Webflow Cloud sets
+the production mount path from the deployment environment; the app builds its
+directory links from Astro's configured base URL. Webflow Cloud uses npm for
+its managed deployments.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Re-running the legacy migrations
 
-![just-the-basics](https://github.com/withastro/astro/assets/2244813/a0a5533c-a856-4198-8470-2d67b1d7c554)
+Both migrations have already been applied:
 
-## 🚀 Project Structure
+- Legacy HTML (`src/answers/<slug>/index.html` and `public/test.html`):
 
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src/
-│   ├── layouts/
-│   │   └── Layout.astro
-│   └── pages/
-│       └── index.astro
-└── package.json
+```sh
+pnpm migrate:answers <legacy-checkout-path>
 ```
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+- Word documents (`2026/**/*.docx` and `2026/MEDIA/*`):
 
-## 🧞 Commands
+```sh
+pnpm migrate:docx [source-dir]
+```
 
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
-# aytm-answers
+Run `migrate:answers` in a copy of the current checkout without the generated
+Markdown files (it refuses to overwrite existing Markdown files). `migrate:docx`
+converts `.docx` files via Mammoth and Turndown into `src/answers/` and copies
+media assets into `src/assets/answers/`. Both leave the source files untouched.

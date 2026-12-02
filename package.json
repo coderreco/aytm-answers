@@ -2,25 +2,34 @@
   "name": "astro",
   "type": "module",
   "version": "0.0.1",
+  "engines": {
+    "node": ">=22.23.4"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro build && wrangler dev",
+    "preview": "astro build && astro preview",
     "deploy": "webflow cloud deploy",
     "astro": "astro",
-    "cf-typegen": "wrangler types"
+    "cf-typegen": "wrangler types",
+    "check": "astro check",
+    "migrate:answers": "node scripts/migrate-answers.mjs",
+    "migrate:docx": "node scripts/migrate-docx.mjs",
+    "migrate:remove-styled": "node scripts/remove-styled-frontmatter.mjs"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^12.6.6",
-    "@astrojs/react": "^4.2.5",
-    "@types/react": "^19.1.2",
-    "@types/react-dom": "^19.1.2",
-    "astro": "^5.7.0",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "@astrojs/cloudflare": "^14.4.10",
+    "@astrojs/markdown-satteri": "^0.4.10",
+    "astro": "^7.4.14"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20250415.0",
-    "wrangler": "^4.11.1"
+    "@astrojs/check": "^0.9.12",
+    "cheerio": "^1.2.0",
+    "mammoth": "^1.13.0",
+    "turndown": "^7.2.5",
+    "turndown-plugin-gfm": "^1.0.2",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.170.0",
+    "yaml": "^2.9.1"
   }
 }

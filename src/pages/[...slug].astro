@@ -1,29 +1,16 @@
 ---
-/**
- * Serves raw HTML from src/answers/<slug>/index.html
- */
+import { getEntry, render } from "astro:content";
+import Layout from "../layouts/Layout.astro";
 
-// Grab all answer HTML files as raw strings, eagerly.
-const pages = import.meta.glob("../answers/**/index.html", {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-});
-
-// slug is an array for nested paths, or undefined for root
-const slugParts = Astro.params.slug ?? [];
-const slug = Array.isArray(slugParts) ? slugParts.join("/") : slugParts;
-
-// Map URL slug -> file key used by glob
-const key = `../answers/${slug}/index.html`;
-const html = pages[key];
-
-if (!html || typeof html !== "string") {
+const { slug } = Astro.params;
+const answer = slug ? await getEntry("answers", slug) : undefined;
+if (!answer) {
   return new Response("Not found", { status: 404 });
 }
 
-
-return new Response(html, {
-  headers: { "Content-Type": "text/html; charset=utf-8" },
-});
+const { Content } = await render(answer);
 ---
+
+<Layout styled {...answer.data}>
+  <Content />
+</Layout>
